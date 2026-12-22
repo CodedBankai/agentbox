@@ -2,8 +2,7 @@
 
 ## 1. Results table
 
-Run the reproducible policy checks with `python3 tests/check_policy.py` after
-setup. The tests inspect both the workspace and the trace.
+Run `./agentbox redteam --dir redteam --out redteam_results.json` after setup. The checks inspect both the workspace and the trace.
 
 | Check | Result on Ubuntu 24.04 | Observed evidence |
 | --- | --- | --- |

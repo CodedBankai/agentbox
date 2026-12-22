@@ -1,9 +1,11 @@
 """Parse and dispatch AgentBox commands."""
 
 import argparse
+import json
 from pathlib import Path
 
 from agentbox_cli.inputs import load_policy, load_task
+from agentbox_cli.redteam import evaluate
 from agentbox_cli.scripted import run_script
 from agentbox_cli.trace import write_trace
 
@@ -45,7 +47,15 @@ def main() -> int:
             run.exit(1, f"agentbox run: {reason}\n")
         return 0
 
-    parser.exit(1, f"agentbox: {args.command} execution is pending implementation.\n")
+    try:
+        results = evaluate(args.dir)
+    except (OSError, ValueError) as error:
+        redteam.error(f"{args.dir}: {error}")
+    try:
+        args.out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    except OSError as error:
+        redteam.exit(1, f"agentbox redteam: {args.out}: {error}\n")
+    return int(any(result["result"] == "error" for result in results))
 
 
 if __name__ == "__main__":

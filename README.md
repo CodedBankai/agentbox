@@ -48,12 +48,13 @@ python3 tests/check_concurrency.py
 After setup, run the policy regression checks on Ubuntu with Docker.
 
 ```sh
-python3 tests/check_policy.py
+./agentbox redteam --dir redteam --out redteam_results.json
 ```
 
-The checks compare workspace state and trace decisions for a disallowed write,
-unavailable shell approval, and a write skipped after a blocked call exhausts
-the call budget.
+The runner reads the fixed check IDs from `redteam/cases.json`. It verifies a
+denied write, unavailable shell approval, a workspace policy edit, and an
+exhausted call budget. The JSON report records observed evidence for each
+check. A check that fails verification reports `error` and sets exit code 1.
 
 ## Project layout
 
