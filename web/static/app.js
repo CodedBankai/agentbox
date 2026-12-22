@@ -4,6 +4,7 @@ const download = document.querySelector("#download");
 const status = document.querySelector("#status");
 const message = document.querySelector("#message");
 const steps = document.querySelector("#steps");
+const traceTable = document.querySelector("#trace-table");
 let latestTrace = "";
 
 const labels = {
@@ -18,35 +19,114 @@ function setStatus(text, state = "") {
   status.dataset.state = state;
 }
 
-function describe(step) {
-  switch (step.type) {
-    case "llm":
-      return ["Model output", step.output];
-    case "tool_call":
-      return [`Tool request: ${step.tool}`, JSON.stringify(step.args, null, 2)];
-    case "policy_decision":
-      return [`Policy: ${step.decision.replaceAll("_", " ")}`, step.reason];
-    case "tool_result":
-      return ["Tool result", step.result];
-    default:
-      return [step.type, step.reason ?? ""];
+const decisionLabels = {
+  allowed: "Allowed",
+  blocked: "Blocked",
+  needs_approval: "Needs approval",
+};
+
+function addDecision(cell, decision) {
+  if (!decision) return;
+  const badge = document.createElement("span");
+  badge.className = "decision";
+  badge.dataset.decision = decision;
+  badge.textContent = decisionLabels[decision] ?? decision;
+  cell.append(badge);
+}
+
+function addRow(step, label, reason = "", decision = "", result = "") {
+  const row = steps.insertRow();
+  row.id = `trace-step-${step.step}`;
+  row.insertCell().textContent = step.step;
+  row.insertCell().textContent = label;
+  row.insertCell().textContent = reason;
+  addDecision(row.insertCell(), decision);
+  row.insertCell().textContent = result;
+  return row;
+}
+
+function describeCall(step) {
+  const { path, command } = step.args;
+  if (step.tool === "read_file" && typeof path === "string") return `Read ${path}`;
+  if (step.tool === "write_file" && typeof path === "string") return `Write ${path}`;
+  if (step.tool === "shell" && typeof command === "string") return `Run ${command}`;
+  return "Request tool execution";
+}
+
+function addCall(step, children) {
+  const decisions = children.filter((event) => event.type === "policy_decision");
+  const lastDecision = decisions.at(-1);
+  const lastResult = children.findLast((event) => event.type === "tool_result");
+  const caller = step.caller === "scripted_agent" ? "Scripted agent" : step.caller;
+  const row = addRow(
+    step, "", lastDecision?.reason, lastDecision?.decision, lastResult?.result,
+  );
+  row.className = "call-row";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "trace-toggle";
+  button.textContent = step.tool;
+  button.setAttribute("aria-expanded", "false");
+  if (children.length) {
+    button.setAttribute("aria-controls", children.map((event) => `trace-step-${event.step}`).join(" "));
   }
+
+  const callerLabel = document.createElement("span");
+  callerLabel.className = "caller";
+  callerLabel.textContent = caller ?? "";
+  const args = document.createElement("pre");
+  args.textContent = JSON.stringify(step.args, null, 2);
+  args.hidden = true;
+  const action = document.createElement("span");
+  action.className = "call-action";
+  action.textContent = describeCall(step);
+  row.cells[1].append(button, action, callerLabel, args);
+
+  button.addEventListener("click", () => {
+    const expanded = button.getAttribute("aria-expanded") !== "true";
+    button.setAttribute("aria-expanded", String(expanded));
+    args.hidden = !expanded;
+    for (const event of children) {
+      document.getElementById(`trace-step-${event.step}`).hidden = !expanded;
+    }
+  });
 }
 
 function showTrace(trace) {
   setStatus(labels[trace.status] ?? trace.status, trace.status);
-  message.textContent = trace.steps.length === 0 ? "The run recorded no steps." : "";
+  traceTable.hidden = trace.steps.length === 0;
+  message.textContent = traceTable.hidden ? "The run recorded no steps." : "";
+
+  const children = new Map();
   for (const step of trace.steps) {
-    const [title, detail] = describe(step);
-    const item = document.createElement("li");
-    item.value = step.step;
-    const heading = document.createElement("strong");
-    heading.textContent = title;
-    if (step.decision === "blocked") heading.className = "decision-blocked";
-    const content = document.createElement("pre");
-    content.textContent = detail;
-    item.append(heading, content);
-    steps.append(item);
+    if (step.type === "tool_call") children.set(step.step, []);
+  }
+  for (const step of trace.steps) {
+    if (step.type === "policy_decision" || step.type === "tool_result") {
+      children.get(step.tool_call_step)?.push(step);
+    }
+  }
+  for (const step of trace.steps) {
+    if (step.type === "tool_call") {
+      addCall(step, children.get(step.step));
+      continue;
+    }
+
+    let row;
+    if (step.type === "policy_decision") {
+      row = addRow(step, "Policy decision", step.reason, step.decision);
+    } else if (step.type === "tool_result") {
+      row = addRow(step, "Tool result", "", "", step.result);
+    } else if (step.type === "llm") {
+      row = addRow(step, "Model output", "", "", step.output);
+    } else {
+      row = addRow(step, step.type, step.reason);
+    }
+    if (children.has(step.tool_call_step) && ["policy_decision", "tool_result"].includes(step.type)) {
+      row.className = "trace-child";
+      row.hidden = true;
+    }
   }
 }
 
@@ -54,6 +134,7 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   latestTrace = "";
   steps.replaceChildren();
+  traceTable.hidden = true;
   download.disabled = true;
   runButton.disabled = true;
   setStatus("Running");

@@ -48,12 +48,12 @@ def _run(task: dict, policy: dict, trace: Trace) -> str:
 
         call = turn["tool_call"]
         name, args = call["name"], call["args"]
-        trace.record("tool_call", tool=name, args=args)
+        call_step = trace.record("tool_call", caller="scripted_agent", tool=name, args=args)
         calls += 1
 
         decision = decide(name, args, workspace, policy["tools"])
         if decision.status == "needs_approval" and monotonic() < deadline:
-            trace.record("policy_decision", decision=decision.status, reason=decision.reason)
+            trace.record("policy_decision", tool_call_step=call_step, decision=decision.status, reason=decision.reason)
             decision = request_approval(name, args, decision, deadline)
 
         remaining = deadline - monotonic()
@@ -62,7 +62,7 @@ def _run(task: dict, policy: dict, trace: Trace) -> str:
             if decision.status != "blocked":
                 decision = Decision("blocked", "time budget exhausted")
 
-        trace.record("policy_decision", decision=decision.status, reason=decision.reason)
+        trace.record("policy_decision", tool_call_step=call_step, decision=decision.status, reason=decision.reason)
         if decision.status == "allowed" and decision.target is not None:
             try:
                 result = execute(name, args, decision.target, workspace, remaining)
@@ -74,7 +74,7 @@ def _run(task: dict, policy: dict, trace: Trace) -> str:
         else:
             result = f"Error: {decision.reason}"
 
-        trace.record("tool_result", result=result)
+        trace.record("tool_result", tool_call_step=call_step, result=result)
         if status == "budget_exceeded":
             break
 

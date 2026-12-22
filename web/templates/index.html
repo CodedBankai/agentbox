@@ -36,7 +36,20 @@
         </div>
         <p id="status" role="status" class="status">Ready</p>
         <p id="message">Run a task to see its trace here.</p>
-        <ol id="steps" class="steps"></ol>
+        <div id="trace-table" class="table-scroll" hidden>
+          <table aria-labelledby="trace-heading">
+            <thead>
+              <tr>
+                <th scope="col">Step</th>
+                <th scope="col">Caller / tool</th>
+                <th scope="col">Policy reason</th>
+                <th scope="col">Decision</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+            <tbody id="steps"></tbody>
+          </table>
+        </div>
       </section>
     </div>
   </main>

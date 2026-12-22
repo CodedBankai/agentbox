@@ -9,8 +9,10 @@ class Trace:
         self.workspace: Path | None = None
         self.steps: list[dict] = []
 
-    def record(self, event_type: str, **fields: object) -> None:
-        self.steps.append({"step": len(self.steps) + 1, "type": event_type, **fields})
+    def record(self, event_type: str, **fields: object) -> int:
+        step = len(self.steps) + 1
+        self.steps.append({"step": step, "type": event_type, **fields})
+        return step
 
     def finish(self, status: str) -> dict:
         workspace = str(self.workspace) if self.workspace is not None else None
