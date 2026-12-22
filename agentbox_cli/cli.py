@@ -1,9 +1,11 @@
 """Parse and dispatch AgentBox commands."""
 
 import argparse
+import json
 from pathlib import Path
 
 from agentbox_cli.inputs import load_policy, load_task
+from agentbox_cli.scripted import run_script
 
 
 def main() -> int:
@@ -23,11 +25,21 @@ def main() -> int:
 
     args = parser.parse_args()
     if args.command == "run":
-        for path, load in ((args.task, load_task), (args.policy, load_policy)):
-            try:
-                load(path)
-            except (OSError, ValueError) as error:
-                run.error(f"{path}: {error}")
+        path = args.task
+        try:
+            task = load_task(path)
+            path = args.policy
+            load_policy(path)
+        except (OSError, ValueError) as error:
+            run.error(f"{path}: {error}")
+
+        trace = run_script(task["script"])
+        try:
+            args.out.write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
+        except OSError as error:
+            run.exit(1, f"agentbox run: {args.out}: {error}\n")
+        return 0
+
     parser.exit(1, f"agentbox: {args.command} execution is pending implementation.\n")
 
 

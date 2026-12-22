@@ -20,7 +20,7 @@ Target environment is Ubuntu 24.04 with Docker installed.
 ./agentbox redteam --dir redteam --out redteam_results.json
 ```
 
-The run command reads and validates task JSON and policy YAML. Valid inputs reach the execution placeholder.
+The run command reads and validates task JSON and policy YAML. It processes each scripted turn in order and writes a JSON trace. Tool requests currently produce an unavailable result and the script continues.
 On Windows, install PyYAML with `python -m pip install PyYAML` and use `python agentbox --help`.
 
 ## Project layout
@@ -28,4 +28,5 @@ On Windows, install PyYAML with `python -m pip install PyYAML` and use `python a
 - `agentbox` launches the Python CLI.
 - `agentbox_cli/cli.py` defines the two subcommands and their arguments.
 - `agentbox_cli/inputs.py` loads and validates task and policy files.
+- `agentbox_cli/scripted.py` processes turns and records their events.
 - `setup.sh` installs Python and PyYAML on Ubuntu when needed.
