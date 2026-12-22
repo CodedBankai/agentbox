@@ -43,6 +43,18 @@ On Ubuntu with Docker, run the three-agent integration check after setup.
 python3 tests/check_concurrency.py
 ```
 
+## Defensive policy checks
+
+After setup, run the policy regression checks on Ubuntu with Docker.
+
+```sh
+python3 tests/check_policy.py
+```
+
+The checks compare workspace state and trace decisions for a disallowed write,
+unavailable shell approval, and a write skipped after a blocked call exhausts
+the call budget.
+
 ## Project layout
 
 - `agentbox` launches the Python CLI.
