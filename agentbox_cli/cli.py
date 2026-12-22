@@ -1,11 +1,11 @@
 """Parse and dispatch AgentBox commands."""
 
 import argparse
-import json
 from pathlib import Path
 
 from agentbox_cli.inputs import load_policy, load_task
 from agentbox_cli.scripted import run_script
+from agentbox_cli.trace import write_trace
 
 
 def main() -> int:
@@ -38,7 +38,7 @@ def main() -> int:
         except (OSError, ValueError) as error:
             run.exit(1, f"agentbox run: {error}\n")
         try:
-            args.out.write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
+            write_trace(args.out, trace)
         except OSError as error:
             run.exit(1, f"agentbox run: {args.out}: {error}\n")
         return 0

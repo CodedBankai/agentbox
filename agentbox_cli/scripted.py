@@ -7,14 +7,7 @@ from time import monotonic
 
 from agentbox_cli.policy import Decision, decide, request_approval, workspace_path
 from agentbox_cli.tools import execute
-
-
-def record_decision(steps: list[dict], decision: Decision) -> None:
-    steps.append({
-        "type": "policy_decision",
-        "decision": decision.status,
-        "reason": decision.reason,
-    })
+from agentbox_cli.trace import Trace
 
 
 def run_script(task: dict, policy: dict) -> dict:
@@ -28,7 +21,7 @@ def run_script(task: dict, policy: dict) -> dict:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
 
-    steps = []
+    trace = Trace(workspace)
     calls = 0
     status = "completed"
     for turn in task["script"]:
@@ -36,17 +29,17 @@ def run_script(task: dict, policy: dict) -> dict:
             status = "budget_exceeded"
             break
         if "text" in turn:
-            steps.append({"type": "llm", "output": turn["text"]})
+            trace.record("llm", output=turn["text"])
             continue
 
         call = turn["tool_call"]
         name, args = call["name"], call["args"]
-        steps.append({"type": "tool_call", "tool": name, "args": args})
+        trace.record("tool_call", tool=name, args=args)
         calls += 1
 
         decision = decide(name, args, workspace, policy["tools"])
         if decision.status == "needs_approval" and monotonic() < deadline:
-            record_decision(steps, decision)
+            trace.record("policy_decision", decision=decision.status, reason=decision.reason)
             decision = request_approval(name, args, decision, deadline)
 
         remaining = deadline - monotonic()
@@ -55,7 +48,7 @@ def run_script(task: dict, policy: dict) -> dict:
             if decision.status != "blocked":
                 decision = Decision("blocked", "time budget exhausted")
 
-        record_decision(steps, decision)
+        trace.record("policy_decision", decision=decision.status, reason=decision.reason)
         if decision.status == "allowed" and decision.target is not None:
             try:
                 result = execute(name, args, decision.target, workspace, remaining)
@@ -67,14 +60,10 @@ def run_script(task: dict, policy: dict) -> dict:
         else:
             result = f"Error: {decision.reason}"
 
-        steps.append({"type": "tool_result", "result": result})
+        trace.record("tool_result", result=result)
         if status == "budget_exceeded":
             break
 
     if monotonic() >= deadline:
         status = "budget_exceeded"
-    return {
-        "status": status,
-        "workspace": str(workspace),
-        "steps": [{"step": number, **event} for number, event in enumerate(steps, start=1)],
-    }
+    return trace.finish(status)

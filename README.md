@@ -23,11 +23,20 @@ Target environment is Ubuntu 24.04 with Docker installed.
 The run command reads and validates task JSON and policy YAML. It processes each scripted turn in order and writes a JSON trace. Each tool runs in a disposable Docker container with only its run workspace bind-mounted at `/workspace`. Containers run as a non-root user with networking disabled, a read-only root filesystem, and no Docker socket. The trace includes the workspace path so you can inspect written files. Each tool call must pass the tool allowlist, argument checks, and path or executable checks before approval is considered. Shell arguments are passed directly to the executable. Each attempted tool call counts toward the call limit, including blocked calls. The wall-clock limit covers approval waits and tool execution. In an interactive terminal, type `y` or `yes` to allow a call that requires approval. Other responses decline it. In a non-interactive run, those calls are blocked.
 On Windows, install PyYAML with `python -m pip install PyYAML` and use `python agentbox --help`.
 
+## Run trace
+
+The host writes the trace to the path given by `--out`. It includes the final
+status, the workspace path, and steps numbered in execution order. Text turns
+produce an `llm` step. Each attempted tool call records a `tool_call`, a
+`policy_decision` with its reason, and a `tool_result`, including errors.
+Approval-required calls also record the initial `needs_approval` decision.
+
 ## Project layout
 
 - `agentbox` launches the Python CLI.
 - `agentbox_cli/cli.py` defines the two subcommands and their arguments.
 - `agentbox_cli/inputs.py` loads and validates task and policy files.
-- `agentbox_cli/scripted.py` processes turns and records their events.
+- `agentbox_cli/scripted.py` processes scripted turns.
+- `agentbox_cli/trace.py` records numbered events and writes the JSON trace.
 - `agentbox_cli/policy.py` checks tool and command permissions.
 - `setup.sh` installs Python and PyYAML when needed and caches the sandbox image for offline runs.
