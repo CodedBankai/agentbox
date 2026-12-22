@@ -1,8 +1,10 @@
 const form = document.querySelector("#run-form");
 const runButton = document.querySelector("#run-button");
+const runLabel = document.querySelector("#run-label");
 const download = document.querySelector("#download");
 const status = document.querySelector("#status");
 const message = document.querySelector("#message");
+const summary = document.querySelector("#trace-summary");
 const steps = document.querySelector("#steps");
 const traceTable = document.querySelector("#trace-table");
 let latestTrace = "";
@@ -103,7 +105,13 @@ function addCall(step, children) {
 function showTrace(trace) {
   setStatus(labels[trace.status] ?? trace.status, trace.status);
   traceTable.hidden = trace.steps.length === 0;
+  message.hidden = !traceTable.hidden;
+  message.dataset.state = trace.status;
   message.textContent = traceTable.hidden ? "The run recorded no steps." : "";
+  const callCount = trace.steps.filter((step) => step.type === "tool_call").length;
+  const countLabel = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
+  summary.textContent = `${countLabel(trace.steps.length, "step")} / ${countLabel(callCount, "tool call")}`;
+  summary.hidden = false;
 
   const children = new Map();
   for (const step of trace.steps) {
@@ -144,7 +152,11 @@ form.addEventListener("submit", async (event) => {
   traceTable.hidden = true;
   download.disabled = true;
   runButton.disabled = true;
-  setStatus("Running");
+  runLabel.textContent = "Running...";
+  setStatus("Running", "running");
+  summary.hidden = true;
+  message.hidden = false;
+  message.dataset.state = "running";
   message.textContent = "Waiting for AgentBox to finish.";
 
   try {
@@ -160,9 +172,12 @@ form.addEventListener("submit", async (event) => {
     download.disabled = false;
   } catch (error) {
     setStatus("Error", "error");
+    message.hidden = false;
+    message.dataset.state = "error";
     message.textContent = error.message;
   } finally {
     runButton.disabled = false;
+    runLabel.textContent = "Run agent";
   }
 });
 

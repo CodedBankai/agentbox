@@ -15,18 +15,22 @@
   <main>
     <div class="intro">
       <h1>Run a scripted agent</h1>
-      <p>Upload a task and policy to inspect what the agent requests, what the policy permits, and what each tool returns.</p>
+      <p>Upload a task and policy to inspect tool requests, policy decisions, and results.</p>
     </div>
     <div class="layout">
-      <section class="panel" aria-labelledby="inputs-heading">
+      <section class="panel inputs" aria-labelledby="inputs-heading">
         <h2 id="inputs-heading">Run inputs</h2>
         <form id="run-form">
-          <label for="task">Task file <span>JSON</span></label>
-          <input id="task" name="task" type="file" accept=".json,application/json" required>
-          <label for="policy">Policy file <span>YAML</span></label>
-          <input id="policy" name="policy" type="file" accept=".yaml,.yml" required>
+          <div class="file-field">
+            <label for="task">Task file <span>JSON</span></label>
+            <input id="task" name="task" type="file" accept=".json,application/json" required>
+          </div>
+          <div class="file-field">
+            <label for="policy">Policy file <span>YAML</span></label>
+            <input id="policy" name="policy" type="file" accept=".yaml,.yml" required>
+          </div>
           <p class="note">Calls that require approval are blocked in the web interface.</p>
-          <button id="run-button" type="submit">Run agent <span aria-hidden="true">&rarr;</span></button>
+          <button id="run-button" type="submit"><span id="run-label">Run agent</span> <span aria-hidden="true">&rarr;</span></button>
         </form>
       </section>
       <section class="panel trace" aria-labelledby="trace-heading">
@@ -34,9 +38,12 @@
           <h2 id="trace-heading">Run trace</h2>
           <button id="download" class="secondary" type="button" disabled>Download JSON</button>
         </div>
-        <p id="status" role="status" class="status">Ready</p>
-        <p id="message">Run a task to see its trace here.</p>
-        <div id="trace-table" class="table-scroll" hidden>
+        <div class="trace-meta">
+          <p id="status" role="status" class="status" data-state="ready">Ready</p>
+          <p id="trace-summary" hidden></p>
+        </div>
+        <p id="message" data-state="ready">Choose a task and policy, then run the agent to inspect its trace.</p>
+        <div id="trace-table" class="table-scroll" role="region" aria-label="Trace steps" tabindex="0" hidden>
           <table aria-labelledby="trace-heading">
             <thead>
               <tr>
