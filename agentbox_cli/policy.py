@@ -2,7 +2,11 @@
 
 from dataclasses import dataclass
 from pathlib import Path
+import json
+from select import select
 import shlex
+import sys
+from time import monotonic
 
 
 @dataclass(frozen=True)
@@ -52,5 +56,19 @@ def decide(name: str, args: dict, workspace: Path, tools: dict) -> Decision:
     except (OSError, ValueError, RuntimeError) as error:
         return Decision("blocked", str(error))
     if name in tools["require_approval"]:
-        return Decision("needs_approval", "human approval is unavailable")
+        return Decision("needs_approval", "tool requires human approval", target)
     return Decision("allowed", "tool passed policy checks", target)
+
+def request_approval(name: str, args: dict, pending: Decision, deadline: float) -> Decision:
+    if not (sys.stdin.isatty() and sys.stderr.isatty()):
+        return Decision("blocked", "human approval is unavailable")
+
+    print(f"Allow {name} with {json.dumps(args)}? [y/N] ", end="", file=sys.stderr, flush=True)
+    remaining = deadline - monotonic()
+    if remaining <= 0 or not select([sys.stdin], [], [], remaining)[0]:
+        print(file=sys.stderr)
+        return Decision("blocked", "time budget exhausted while waiting for approval")
+
+    if sys.stdin.readline().strip().lower() in {"y", "yes"}:
+        return Decision("allowed", "human approved the tool call", pending.target)
+    return Decision("blocked", "human approval was declined")
