@@ -29,11 +29,14 @@ def main() -> int:
         try:
             task = load_task(path)
             path = args.policy
-            load_policy(path)
+            policy = load_policy(path)
         except (OSError, ValueError) as error:
             run.error(f"{path}: {error}")
 
-        trace = run_script(task["script"])
+        try:
+            trace = run_script(task, policy)
+        except (OSError, ValueError) as error:
+            run.exit(1, f"agentbox run: {error}\n")
         try:
             args.out.write_text(json.dumps(trace, indent=2) + "\n", encoding="utf-8")
         except OSError as error:
