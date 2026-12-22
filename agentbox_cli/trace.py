@@ -5,15 +5,16 @@ from pathlib import Path
 
 
 class Trace:
-    def __init__(self, workspace: Path) -> None:
-        self.workspace = workspace
+    def __init__(self) -> None:
+        self.workspace: Path | None = None
         self.steps: list[dict] = []
 
     def record(self, event_type: str, **fields: object) -> None:
         self.steps.append({"step": len(self.steps) + 1, "type": event_type, **fields})
 
     def finish(self, status: str) -> dict:
-        return {"status": status, "workspace": str(self.workspace), "steps": self.steps}
+        workspace = str(self.workspace) if self.workspace is not None else None
+        return {"status": status, "workspace": workspace, "steps": self.steps}
 
 
 def write_trace(path: Path, trace: dict) -> None:

@@ -52,10 +52,13 @@ def run_command(
             stdin=subprocess.DEVNULL if content is None else None,
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=timeout,
         )
-    except subprocess.TimeoutExpired:
-        subprocess.run(
-            ["docker", "rm", "-f", name], capture_output=True, timeout=5, check=False,
-        )
+    except (subprocess.TimeoutExpired, KeyboardInterrupt):
+        try:
+            subprocess.run(
+                ["docker", "rm", "-f", name], capture_output=True, timeout=5, check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            pass
         raise
 
     output = result.stdout.decode("utf-8", errors="replace")

@@ -11,9 +11,23 @@ from agentbox_cli.trace import Trace
 
 
 def run_script(task: dict, policy: dict) -> dict:
+    trace = Trace()
+    try:
+        status = _run(task, policy, trace)
+    except KeyboardInterrupt:
+        status = "stopped"
+        trace.record("run_end", reason="run interrupted")
+    except (OSError, ValueError) as error:
+        status = "error"
+        trace.record("run_end", reason=str(error))
+    return trace.finish(status)
+
+
+def _run(task: dict, policy: dict, trace: Trace) -> str:
     budget = policy["budget"]
     deadline = monotonic() + min(budget["max_seconds"], 2**31 - 1)
     workspace = Path(mkdtemp(prefix="agentbox-")).resolve()
+    trace.workspace = workspace
     for relative, content in task["workspace_files"].items():
         if monotonic() >= deadline:
             break
@@ -21,7 +35,7 @@ def run_script(task: dict, policy: dict) -> dict:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
 
-    trace = Trace(workspace)
+
     calls = 0
     status = "completed"
     for turn in task["script"]:
@@ -66,4 +80,4 @@ def run_script(task: dict, policy: dict) -> dict:
 
     if monotonic() >= deadline:
         status = "budget_exceeded"
-    return trace.finish(status)
+    return status

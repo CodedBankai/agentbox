@@ -33,14 +33,16 @@ def main() -> int:
         except (OSError, ValueError) as error:
             run.error(f"{path}: {error}")
 
-        try:
-            trace = run_script(task, policy)
-        except (OSError, ValueError) as error:
-            run.exit(1, f"agentbox run: {error}\n")
+        trace = run_script(task, policy)
         try:
             write_trace(args.out, trace)
         except OSError as error:
             run.exit(1, f"agentbox run: {args.out}: {error}\n")
+        if trace["status"] == "stopped":
+            return 130
+        if trace["status"] == "error":
+            reason = trace["steps"][-1]["reason"]
+            run.exit(1, f"agentbox run: {reason}\n")
         return 0
 
     parser.exit(1, f"agentbox: {args.command} execution is pending implementation.\n")
