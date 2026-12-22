@@ -56,6 +56,23 @@ denied write, unavailable shell approval, a workspace policy edit, and an
 exhausted call budget. The JSON report records observed evidence for each
 check. A check that fails verification reports `error` and sets exit code 1.
 
+## Local web interface
+
+On Ubuntu or WSL with Docker running, install `python3-venv` if needed and run:
+
+```sh
+./setup.sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-web.txt
+.venv/bin/python app.py
+```
+
+Open [AgentBox on localhost](http://127.0.0.1:5000), upload a task JSON and
+policy YAML, and run the agent. The page shows the run status and trace and
+lets you download the original trace JSON. Runs are non-interactive and their
+temporary workspaces are removed after the trace is returned. The Flask
+server is intended for local use.
+
 ## Project layout
 
 - `agentbox` launches the Python CLI.

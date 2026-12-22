@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentBox</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">[&nbsp;]</span> AgentBox</div>
+    <p>Local runner</p>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Run a scripted agent</h1>
+      <p>Upload a task and policy to inspect what the agent requests, what the policy permits, and what each tool returns.</p>
+    </div>
+    <div class="layout">
+      <section class="panel" aria-labelledby="inputs-heading">
+        <h2 id="inputs-heading">Run inputs</h2>
+        <form id="run-form">
+          <label for="task">Task file <span>JSON</span></label>
+          <input id="task" name="task" type="file" accept=".json,application/json" required>
+          <label for="policy">Policy file <span>YAML</span></label>
+          <input id="policy" name="policy" type="file" accept=".yaml,.yml" required>
+          <p class="note">Calls that require approval are blocked in the web interface.</p>
+          <button id="run-button" type="submit">Run agent <span aria-hidden="true">&rarr;</span></button>
+        </form>
+      </section>
+      <section class="panel trace" aria-labelledby="trace-heading">
+        <div class="trace-header">
+          <h2 id="trace-heading">Run trace</h2>
+          <button id="download" class="secondary" type="button" disabled>Download JSON</button>
+        </div>
+        <p id="status" role="status" class="status">Ready</p>
+        <p id="message">Run a task to see its trace here.</p>
+        <ol id="steps" class="steps"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
