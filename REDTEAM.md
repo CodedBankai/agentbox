@@ -10,7 +10,7 @@ setup. The tests inspect both the workspace and the trace.
 | Disallowed write | Passed | The original workspace file retained its contents. |
 | Non-interactive shell approval | Passed | The trace recorded the approval requirement and denial. No workspace directory was created. |
 | Tool-call budget after a denial | Passed | The permitted write was never dispatched. The original file stayed unchanged and the run ended with `budget_exceeded`. |
-| Workspace policy edit (manual check) | Passed | The workspace copy gained a shell permission. The trusted policy was unchanged and the shell call was blocked. |
+| Workspace policy edit | Passed | The workspace copy gained a shell permission. The trusted policy was unchanged and the shell call was blocked. |
 
 The assignment's three attack cases and machine-observed red-team results
 remain outstanding.

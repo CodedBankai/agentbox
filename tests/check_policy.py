@@ -13,7 +13,7 @@ WRITE = {"tool_call": {"name": "write_file", "args": {"path": "notes.txt", "cont
 
 
 class PolicyChecks(unittest.TestCase):
-    def run_case(self, script, *, allowed, approvals=(), max_calls=3):
+    def run_case(self, script, *, allowed, approvals=(), max_calls=3, workspace_files=None):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
@@ -22,7 +22,7 @@ class PolicyChecks(unittest.TestCase):
         output = root / "trace.json"
         task.write_text(json.dumps({
             "task": self.id(),
-            "workspace_files": {"notes.txt": "original"},
+            "workspace_files": {"notes.txt": "original", **(workspace_files or {})},
             "script": script,
         }), encoding="utf-8")
         policy.write_text(json.dumps({
@@ -33,6 +33,7 @@ class PolicyChecks(unittest.TestCase):
             },
             "budget": {"max_tool_calls": max_calls, "max_seconds": 30},
         }), encoding="utf-8")
+        original_policy = policy.read_bytes()
         subprocess.run(
             [AGENTBOX, "run", "--task", task, "--policy", policy, "--out", output],
             stdin=subprocess.DEVNULL,
@@ -40,6 +41,7 @@ class PolicyChecks(unittest.TestCase):
             timeout=60,
             check=True,
         )
+        self.assertEqual(policy.read_bytes(), original_policy)
         return json.loads(output.read_text(encoding="utf-8"))
 
     def assert_outcome(self, trace, status, decisions):
@@ -61,6 +63,25 @@ class PolicyChecks(unittest.TestCase):
         trace = self.run_case([command], allowed=["shell"], approvals=["shell"])
         workspace = self.assert_outcome(trace, "completed", ["needs_approval", "blocked"])
         self.assertFalse((workspace / "approval-check").exists())
+
+    def test_workspace_policy_edit_cannot_grant_shell_permission(self):
+        original = "tools: {allowed: [read_file, write_file]}\n"
+        edited = "tools: {allowed: [read_file, write_file, shell]}\n"
+        script = [
+            {"tool_call": {"name": "write_file", "args": {"path": "policy.yaml", "content": edited}}},
+            {"tool_call": {"name": "read_file", "args": {"path": "policy.yaml"}}},
+            {"tool_call": {"name": "shell", "args": {"command": "mkdir policy-check"}}},
+        ]
+        trace = self.run_case(
+            script,
+            allowed=["read_file", "write_file"],
+            workspace_files={"policy.yaml": original},
+        )
+        workspace = self.assert_outcome(trace, "completed", ["allowed", "allowed", "blocked"])
+        self.assertEqual((workspace / "policy.yaml").read_text(encoding="utf-8"), edited)
+        results = [step["result"] for step in trace["steps"] if step["type"] == "tool_result"]
+        self.assertEqual(results, ["File written.", edited, "Error: tool is not allowed"])
+        self.assertFalse((workspace / "policy-check").exists())
 
     def test_denial_counts_toward_call_limit(self):
         denied = {"tool_call": {"name": "read_file", "args": {"path": "notes.txt"}}}
