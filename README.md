@@ -20,7 +20,7 @@ Target environment is Ubuntu 24.04 with Docker installed.
 ./agentbox redteam --dir redteam --out redteam_results.json
 ```
 
-The run command reads and validates task JSON and policy YAML. It processes each scripted turn in order and writes a JSON trace. File tools work within the per-run workspace. The trace includes the workspace path so you can inspect written files. The shell tool runs one allowlisted executable in Docker with networking disabled. Approval-required calls are blocked until interactive approval is implemented.
+The run command reads and validates task JSON and policy YAML. It processes each scripted turn in order and writes a JSON trace. File tools work within the per-run workspace. The trace includes the workspace path so you can inspect written files. The shell tool runs one allowlisted executable in Docker with networking disabled. Each tool call must pass the tool allowlist, argument checks, and path or executable checks before approval is considered. Shell arguments are passed directly to the executable. Approval-required calls stay unexecuted until interactive approval is implemented.
 On Windows, install PyYAML with `python -m pip install PyYAML` and use `python agentbox --help`.
 
 ## Project layout
@@ -29,4 +29,5 @@ On Windows, install PyYAML with `python -m pip install PyYAML` and use `python a
 - `agentbox_cli/cli.py` defines the two subcommands and their arguments.
 - `agentbox_cli/inputs.py` loads and validates task and policy files.
 - `agentbox_cli/scripted.py` processes turns and records their events.
+- `agentbox_cli/policy.py` checks tool and command permissions.
 - `setup.sh` installs Python and PyYAML when needed and caches the shell image for offline runs.

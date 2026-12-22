@@ -5,7 +5,8 @@ from subprocess import TimeoutExpired
 from tempfile import mkdtemp
 from time import monotonic
 
-from agentbox_cli.tools import check_call, execute, workspace_path
+from agentbox_cli.policy import Decision, decide, workspace_path
+from agentbox_cli.tools import execute
 
 
 def run_script(task: dict, policy: dict) -> dict:
@@ -32,33 +33,33 @@ def run_script(task: dict, policy: dict) -> dict:
         name, args = call["name"], call["args"]
         steps.append({"type": "tool_call", "tool": name, "args": args})
         calls += 1
-        decision = "blocked"
-        try:
-            if calls > budget["max_tool_calls"]:
-                status = "budget_exceeded"
-                raise ValueError("tool-call budget exhausted")
-            target = check_call(name, args, workspace, policy["tools"])
-            if name in policy["tools"]["require_approval"]:
-                decision = "needs_approval"
-                raise ValueError("human approval is unavailable")
-            remaining = deadline - monotonic()
-            if remaining <= 0:
-                status = "budget_exceeded"
-                raise ValueError("time budget exhausted")
-        except (OSError, ValueError, RuntimeError) as error:
-            reason = str(error)
-            result = f"Error: {reason}"
+        if calls > budget["max_tool_calls"]:
+            status = "budget_exceeded"
+            decision = Decision("blocked", "tool-call budget exhausted")
         else:
-            decision, reason = "allowed", "tool passed policy checks"
+            decision = decide(name, args, workspace, policy["tools"])
+
+        remaining = deadline - monotonic()
+        if decision.target is not None and remaining <= 0:
+            status = "budget_exceeded"
+            decision = Decision("blocked", "time budget exhausted")
+
+        steps.append({
+            "type": "policy_decision",
+            "decision": decision.status,
+            "reason": decision.reason,
+        })
+        if decision.target is None:
+            result = f"Error: {decision.reason}"
+        else:
             try:
-                result = execute(name, args, target, workspace, remaining)
+                result = execute(name, args, decision.target, workspace, remaining)
             except TimeoutExpired:
                 status = "budget_exceeded"
                 result = "Error: time budget exhausted"
             except (OSError, ValueError) as error:
                 result = f"Error: {error}"
 
-        steps.append({"type": "policy_decision", "decision": decision, "reason": reason})
         steps.append({"type": "tool_result", "result": result})
         if status == "budget_exceeded" or monotonic() >= deadline:
             status = "budget_exceeded"
