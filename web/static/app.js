@@ -39,9 +39,16 @@ function addRow(step, label, reason = "", decision = "", result = "") {
   row.id = `trace-step-${step.step}`;
   row.insertCell().textContent = step.step;
   row.insertCell().textContent = label;
-  row.insertCell().textContent = reason;
-  addDecision(row.insertCell(), decision);
-  row.insertCell().textContent = result;
+  if (step.type !== "llm") {
+    row.insertCell().textContent = reason;
+    addDecision(row.insertCell(), decision);
+  }
+  const resultCell = row.insertCell();
+  resultCell.textContent = result;
+  if (step.type === "llm") {
+    resultCell.colSpan = 3;
+    resultCell.setAttribute("headers", "trace-result");
+  }
   return row;
 }
 
