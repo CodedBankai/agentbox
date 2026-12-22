@@ -3,6 +3,8 @@
 import argparse
 from pathlib import Path
 
+from agentbox_cli.inputs import load_policy, load_task
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(
@@ -20,6 +22,12 @@ def main() -> int:
     redteam.add_argument("--out", type=Path, required=True, help="Results JSON output")
 
     args = parser.parse_args()
+    if args.command == "run":
+        for path, load in ((args.task, load_task), (args.policy, load_policy)):
+            try:
+                load(path)
+            except (OSError, ValueError) as error:
+                run.error(f"{path}: {error}")
     parser.exit(1, f"agentbox: {args.command} execution is pending implementation.\n")
 
 

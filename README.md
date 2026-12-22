@@ -20,11 +20,12 @@ Target environment is Ubuntu 24.04 with Docker installed.
 ./agentbox redteam --dir redteam --out redteam_results.json
 ```
 
-Phase 1 defines the CLI. Execution currently exits with a status message.
-On Windows, use `python agentbox --help` to inspect the CLI.
+The run command reads and validates task JSON and policy YAML. Valid inputs reach the execution placeholder.
+On Windows, install PyYAML with `python -m pip install PyYAML` and use `python agentbox --help`.
 
 ## Project layout
 
 - `agentbox` launches the Python CLI.
 - `agentbox_cli/cli.py` defines the two subcommands and their arguments.
-- `setup.sh` prepares the Python runtime on Ubuntu.
+- `agentbox_cli/inputs.py` loads and validates task and policy files.
+- `setup.sh` installs Python and PyYAML on Ubuntu when needed.
