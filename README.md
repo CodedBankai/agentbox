@@ -31,6 +31,18 @@ produce an `llm` step. Each attempted tool call records a `tool_call`, a
 `policy_decision` with its reason, and a `tool_result`, including errors.
 Approval-required calls also record the initial `needs_approval` decision.
 
+## Concurrent runs
+
+Start one `./agentbox run` process per agent and give each process a distinct
+`--out` path. Each process creates its own workspace, budget, and trace. The
+processes can share the same policy file.
+
+On Ubuntu with Docker, run the three-agent integration check after setup.
+
+```sh
+python3 tests/check_concurrency.py
+```
+
 ## Project layout
 
 - `agentbox` launches the Python CLI.
