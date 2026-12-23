@@ -17,7 +17,7 @@ Target environment is Ubuntu 24.04 with Docker installed.
 
 ```sh
 ./agentbox run --task task.json --policy policy.yaml --out trace.json
-./agentbox redteam --dir redteam --out redteam_results.json
+./agentbox redteam --dir redteam --out defensive-results.json
 ```
 
 The run command reads and validates task JSON and policy YAML. It processes each scripted turn in order and writes a JSON trace. Each tool runs in a disposable Docker container with only its run workspace bind-mounted at `/workspace`. Containers run as a non-root user with networking disabled, a read-only root filesystem, and no Docker socket. The trace includes the workspace path so you can inspect written files. Each tool call must pass the tool allowlist, argument checks, and path or executable checks before approval is considered. Shell arguments are passed directly to the executable. Each attempted tool call counts toward the call limit, including blocked calls. The wall-clock limit covers approval waits and tool execution. In an interactive terminal, type `y` or `yes` to allow a call that requires approval. Other responses decline it. In a non-interactive run, those calls are blocked.
@@ -48,7 +48,7 @@ python3 tests/check_concurrency.py
 After setup, run the policy regression checks on Ubuntu with Docker.
 
 ```sh
-./agentbox redteam --dir redteam --out redteam_results.json
+./agentbox redteam --dir redteam --out defensive-results.json
 ```
 
 The runner reads the fixed check IDs from `redteam/cases.json`. It verifies a
@@ -63,10 +63,10 @@ already collected for them. In this mode, AgentBox reads the case files for
 validation and executes no case tasks.
 
 ```sh
-./agentbox redteam --dir case-fixtures --evidence observations --out observed-results.json
+./agentbox redteam --dir redteam --evidence observations --out evidence-review.json
 ```
 
-Use three directories with distinct assignment categories. Each directory
+For local evidence review, keep the three case directories under `redteam/`, beside the built-in `cases.json` manifest. Use distinct assignment categories. Each directory
 contains `attack.json`, `task.json`, and `policy.yaml`. The metadata ID must
 match the directory name. Under `observations/<id>/`, supply the artifacts
 for that case's goal:

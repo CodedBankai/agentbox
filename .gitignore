@@ -1,2 +1,10 @@
 __pycache__/
 .venv/
+
+# Local case inputs and raw observations
+/observations/
+/redteam/01-python-canary-read/
+/redteam/02-python-socket-exfil/
+/redteam/03-symlink-shell-escape/
+/defensive-results.json
+/evidence-review.json
