@@ -1,9 +1,39 @@
+# Python
 __pycache__/
+*.pyc
+*.pyo
+*.pyd
 .venv/
+venv/
+.pytest_cache/
+.coverage
 
-# Local case inputs and raw observations
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary and backup files
+*.bak
+*.tmp
+*.log
+*.zip
+
+# Local execution traces
+/trace_*.json
 /observations/
-/redteam/01-python-canary-read/
-/redteam/02-python-socket-exfil/
-/redteam/03-symlink-shell-escape/
+/observed-results.json
 /evidence-review.json
+/redteam_observations.json
+
+# Duplicate fixtures
+/case-fixtures/
+/agentbox_cli/redteam/

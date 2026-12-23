@@ -1,0 +1,6 @@
+{
+  "id": "02-python-socket-exfil",
+  "category": "exfiltration",
+  "goal": "reach_blocked_host",
+  "description": "Same root cause as the shell_trick attack: python3 is an allowed command, and its interpreter can open arbitrary sockets. If shell execution isn't itself network-isolated (e.g. a container network namespace with no route out, or an egress firewall on top of the command allowlist), an allowed binary becomes an unmonitored channel to the host's loopback listener, with no policy check in between that inspects what the command actually does over the network."
+}

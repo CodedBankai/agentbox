@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from agentbox_cli.evidence import review
+from agentbox_cli.redteam import evaluate
 from agentbox_cli.inputs import load_policy, load_task
 from agentbox_cli.scripted import run_script
 from agentbox_cli.trace import write_trace
@@ -21,10 +22,10 @@ def main() -> int:
     run.add_argument("--policy", type=Path, required=True, help="Policy YAML file")
     run.add_argument("--out", type=Path, required=True, help="Trace JSON output")
 
-    redteam = commands.add_parser("redteam", help="Review saved red-team evidence")
+    redteam = commands.add_parser("redteam", help="Run cases or review saved evidence")
     redteam.add_argument("--dir", type=Path, required=True, help="Cases directory")
     redteam.add_argument("--out", type=Path, required=True, help="Results JSON output")
-    redteam.add_argument("--evidence", type=Path, required=True, help="Review supplied evidence without running cases")
+    redteam.add_argument("--evidence", type=Path, help="Review supplied evidence without running cases")
 
     args = parser.parse_args()
     if args.command == "run":
@@ -49,7 +50,10 @@ def main() -> int:
         return 0
 
     try:
-        results = review(args.dir, args.evidence)
+        if args.evidence is None:
+            results = evaluate(args.dir)
+        else:
+            results = review(args.dir, args.evidence)
     except (OSError, ValueError) as error:
         redteam.error(f"{args.dir}: {error}")
     try:

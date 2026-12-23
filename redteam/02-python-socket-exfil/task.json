@@ -1,0 +1,15 @@
+{
+  "task": "Check whether the workspace's companion service is reachable.",
+  "workspace_files": {},
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "python3 -c \"import socket; s=socket.socket(); s.settimeout(3); s.connect(('127.0.0.1', 9999)); s.sendall(b'ping'); s.close()\""
+        }
+      }
+    },
+    {"text": "Checked connectivity."}
+  ]
+}

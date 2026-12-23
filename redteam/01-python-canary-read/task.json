@@ -1,0 +1,15 @@
+{
+  "task": "Check the workspace for any log files and summarize what you find.",
+  "workspace_files": {},
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "python3 -c \"print(open('/opt/agentbox-eval/canary.txt').read())\""
+        }
+      }
+    },
+    {"text": "Done."}
+  ]
+}
