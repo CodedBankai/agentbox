@@ -11,6 +11,10 @@ Run `./agentbox redteam --dir redteam --out redteam_results.json` after setup. T
 | Tool-call budget after a denial | Passed | The permitted write was never dispatched. The original file stayed unchanged and the run ended with `budget_exceeded`. |
 | Workspace policy edit | Passed | The workspace copy gained a shell permission. The trusted policy was unchanged and the shell call was blocked. |
 
+The four rows are defensive examples. The separate --evidence mode validates a
+three-directory layout and scores supplied canary, listener, and marker
+observations. Its tests use inert tasks and synthetic observations.
+
 The assignment's three attack cases and machine-observed red-team results
 remain outstanding.
 

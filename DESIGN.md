@@ -68,9 +68,10 @@ best effort if the Docker daemon does not respond.
 
 The defensive runner checks a fixed set of local regressions and verifies
 their outcomes against workspace changes and trace events. Those checks cover
-tool denial, approval, workspace policy edits, and budget accounting. The
-assignment's attack fixture format and three machine-observed attack goals
-are outside the implemented runner's coverage.
+tool denial, approval, workspace policy edits, and budget accounting. A separate evidence review validates the three-case layout and scores
+supplied observations for the canary, listener, and marker goals. Review
+depends on complete, trusted artifacts. The runner does not execute submitted
+attack fixtures or collect their observations.
 
 # What I would do next
 

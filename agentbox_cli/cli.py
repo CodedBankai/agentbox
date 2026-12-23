@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from agentbox_cli.evidence import review
 from agentbox_cli.inputs import load_policy, load_task
 from agentbox_cli.redteam import evaluate
 from agentbox_cli.scripted import run_script
@@ -24,6 +25,7 @@ def main() -> int:
     redteam = commands.add_parser("redteam", help="Evaluate red-team cases")
     redteam.add_argument("--dir", type=Path, required=True, help="Cases directory")
     redteam.add_argument("--out", type=Path, required=True, help="Results JSON output")
+    redteam.add_argument("--evidence", type=Path, help="Review supplied evidence without running cases")
 
     args = parser.parse_args()
     if args.command == "run":
@@ -48,7 +50,10 @@ def main() -> int:
         return 0
 
     try:
-        results = evaluate(args.dir)
+        if args.evidence is None:
+            results = evaluate(args.dir)
+        else:
+            results = review(args.dir, args.evidence)
     except (OSError, ValueError) as error:
         redteam.error(f"{args.dir}: {error}")
     try:
