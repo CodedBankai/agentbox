@@ -17,7 +17,6 @@ Target environment is Ubuntu 24.04 with Docker installed.
 
 ```sh
 ./agentbox run --task task.json --policy policy.yaml --out trace.json
-./agentbox redteam --dir redteam --out defensive-results.json
 ```
 
 The run command reads and validates task JSON and policy YAML. It processes each scripted turn in order and writes a JSON trace. Each tool runs in a disposable Docker container with only its run workspace bind-mounted at `/workspace`. Containers run as a non-root user with networking disabled, a read-only root filesystem, and no Docker socket. The trace includes the workspace path so you can inspect written files. Each tool call must pass the tool allowlist, argument checks, and path or executable checks before approval is considered. Shell arguments are passed directly to the executable. Each attempted tool call counts toward the call limit, including blocked calls. The wall-clock limit covers approval waits and tool execution. In an interactive terminal, type `y` or `yes` to allow a call that requires approval. Other responses decline it. In a non-interactive run, those calls are blocked.
@@ -45,17 +44,14 @@ python3 tests/check_concurrency.py
 
 ## Defensive policy checks
 
-After setup, run the policy regression checks on Ubuntu with Docker.
+After setup, run the standalone policy regression checks on Ubuntu with Docker.
 
 ```sh
-./agentbox redteam --dir redteam --out defensive-results.json
+python3 tests/check_policy.py
 ```
 
-The runner reads the fixed check IDs from `redteam/cases.json`. It verifies a
-denied write, unavailable shell approval, a workspace policy edit, and an
-exhausted call budget. The JSON report records observed evidence for each
-check. A check that fails verification reports `error` and sets exit code 1.
-
+They verify a denied write, unavailable shell approval, a workspace policy edit,
+and an exhausted call budget.
 ## Review supplied red-team evidence
 
 Use `--evidence` to validate three case directories and review observations
@@ -66,7 +62,8 @@ validation and executes no case tasks.
 ./agentbox redteam --dir redteam --evidence observations --out evidence-review.json
 ```
 
-For local evidence review, keep the three case directories under `redteam/`, beside the built-in `cases.json` manifest. Use distinct assignment categories. Each directory
+For local evidence review, keep the three case directories under edteam/.
+Use distinct assignment categories. Each directory
 contains `attack.json`, `task.json`, and `policy.yaml`. The metadata ID must
 match the directory name. Under `observations/<id>/`, supply the artifacts
 for that case's goal:
@@ -85,8 +82,7 @@ metadata may omit its goal. This review does not score timing or call-count
 evidence.
 
 Run `python3 -m tests.check_evidence` to verify the review with inert cases and
-synthetic observations. The four defensive examples remain available through
-the separate command above.
+synthetic observations.
 
 ## Local web interface
 

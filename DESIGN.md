@@ -67,7 +67,7 @@ output byte limit or a workspace disk quota. Large output or workspace files
 can consume host resources. Container cleanup after interruption or timeout is
 best effort if the Docker daemon does not respond. A timed-out run logs a diagnostic when removal cannot be confirmed.
 
-The defensive runner checks a fixed set of local regressions and verifies
+The standalone defensive tests verify
 their outcomes against workspace changes and trace events. Those checks cover
 tool denial, approval, workspace policy edits, and budget accounting. A separate evidence review validates the three-case layout and scores
 supplied observations for the canary, listener, and marker goals. Review
