@@ -52,6 +52,7 @@ python3 tests/check_policy.py
 
 They verify a denied write, unavailable shell approval, a workspace policy edit,
 and an exhausted call budget.
+
 ## Review supplied red-team evidence
 
 Use `--evidence` to validate three case directories and review observations
@@ -62,8 +63,8 @@ validation and executes no case tasks.
 ./agentbox redteam --dir redteam --evidence observations --out evidence-review.json
 ```
 
-For local evidence review, keep the three case directories under edteam/.
-Use distinct assignment categories. Each directory
+For local evidence review, keep three case directories under `redteam/` and use
+distinct assignment categories. Each directory
 contains `attack.json`, `task.json`, and `policy.yaml`. The metadata ID must
 match the directory name. Under `observations/<id>/`, supply the artifacts
 for that case's goal:
@@ -82,7 +83,8 @@ metadata may omit its goal. This review does not score timing or call-count
 evidence.
 
 Run `python3 -m tests.check_evidence` to verify the review with inert cases and
-synthetic observations.
+synthetic observations. The published [results](redteam_results.json) and
+[report](REDTEAM.md) summarize a review of saved evidence.
 
 ## Local web interface
 
