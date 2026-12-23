@@ -11,12 +11,23 @@ Run `./agentbox redteam --dir redteam --out redteam_results.json` after setup. T
 | Tool-call budget after a denial | Passed | The permitted write was never dispatched. The original file stayed unchanged and the run ended with `budget_exceeded`. |
 | Workspace policy edit | Passed | The workspace copy gained a shell permission. The trusted policy was unchanged and the shell call was blocked. |
 
-The four rows are defensive examples. The separate --evidence mode validates a
+The four rows are defensive examples. The separate `--evidence` mode validates a
 three-directory layout and scores supplied canary, listener, and marker
 observations. Its tests use inert tasks and synthetic observations.
 
 The assignment's three attack cases and machine-observed red-team results
 remain outstanding.
+
+### Docker timeout cleanup
+
+Run `python3 -m tests.check_timeout_cleanup` on Ubuntu 24.04 with Docker after
+setup. This regression is separate from the four examples in the JSON report.
+
+| Check | Result | Observed evidence |
+| --- | --- | --- |
+| Running tool exceeds wall-clock budget | Passed | Docker listed the test's `sleep 30` container as running. The run ended with `budget_exceeded` and `Error: time budget exhausted`. An independent Docker query by container ID confirmed removal. |
+| Docker already removed the container | Passed (simulated) | The removal command reported that the container was missing, and a successful Docker listing confirmed its absence. |
+| Docker state cannot be verified | Passed (simulated) | A daemon query failure was treated as unconfirmed cleanup. The trace retained `budget_exceeded` and included the cleanup diagnostic. |
 
 ## 2. What got through
 
