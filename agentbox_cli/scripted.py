@@ -1,12 +1,11 @@
 """Process the predefined turns of an AgentBox task."""
 
 from pathlib import Path
-from subprocess import TimeoutExpired
 from tempfile import mkdtemp
 from time import monotonic
 
 from agentbox_cli.policy import Decision, decide, request_approval, workspace_path
-from agentbox_cli.tools import execute
+from agentbox_cli.tools import ToolTimeout, execute
 from agentbox_cli.trace import Trace
 
 
@@ -66,9 +65,9 @@ def _run(task: dict, policy: dict, trace: Trace) -> str:
         if decision.status == "allowed" and decision.target is not None:
             try:
                 result = execute(name, args, decision.target, workspace, remaining)
-            except TimeoutExpired:
+            except ToolTimeout as error:
                 status = "budget_exceeded"
-                result = "Error: time budget exhausted"
+                result = str(error)
             except (OSError, ValueError) as error:
                 result = f"Error: {error}"
         else:

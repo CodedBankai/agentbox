@@ -32,8 +32,9 @@ Files persist between tool calls through the workspace mount. The host checks
 workspace-relative paths and resolves them before dispatching file operations
 to the container. Other runs' workspaces are never mounted in the container.
 Docker removes normally exited containers. On a tool timeout or interrupt the
-controller also attempts to force-remove the named container. The CLI keeps
-the workspace for inspection and reports its path in the trace.
+controller force-removes the named container and checks Docker for its absence
+within a bounded cleanup window. The CLI keeps the workspace for inspection
+and reports its path in the trace.
 
 # Policy enforcement
 
@@ -64,7 +65,7 @@ program's subprocesses.
 The executor captures tool output in host memory and does not have a host-side
 output byte limit or a workspace disk quota. Large output or workspace files
 can consume host resources. Container cleanup after interruption or timeout is
-best effort if the Docker daemon does not respond.
+best effort if the Docker daemon does not respond. A timed-out run logs a diagnostic when removal cannot be confirmed.
 
 The defensive runner checks a fixed set of local regressions and verifies
 their outcomes against workspace changes and trace events. Those checks cover
